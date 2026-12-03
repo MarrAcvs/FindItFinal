@@ -1,0 +1,60 @@
+.site-header{
+    height:88px;
+    padding:10px 3%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#fff;
+    border-bottom:1px solid #ddd;
+    gap:20px}
+
+.marca{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:#09264d;
+    text-decoration:none;
+    font-size:40px;
+    font-weight:600;
+    letter-spacing:-2px
+}
+
+.nav-principal{
+    display:flex;
+    align-items:center;
+    gap:42px
+}
+
+.nav-principal a{
+    color:#aaa;
+    text-decoration:none;
+    font-size:23px;
+    padding:12px 4px}
+
+.nav-principal a.active{
+    color:#09264d;
+    border-bottom:3px solid #003b57}
+
+.header-usuario{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#003b57}
+
+.header-usuario button{
+    border:0;
+    background:transparent;
+    color:#003b57;
+    cursor:pointer}
+
+@media(max-width:650px){
+    .site-header{
+        height:auto;
+        flex-wrap:wrap}
+    .marca{font-size:30px}.marca svg{width:32px}
+    .nav-principal{
+        order:3;
+        width:100%;
+        justify-content:center;
+        gap:24px}
+    .nav-principal a{font-size:17px}.header-usuario{margin-left:auto}}

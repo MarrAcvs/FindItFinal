@@ -1,0 +1,39 @@
+.registro-page{min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;background:#c5daf7}
+
+.registro-panel{width:100%;max-width:1500px;min-height:680px;background:#c5daf7;padding:24px 36px;display:flex;flex-direction:column}
+
+.registro-brand{display:flex;align-items:center;gap:10px;color:#09264d;font-size:52px;font-weight:600;letter-spacing:-2px;text-decoration:none}
+
+.registro-content{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:45px;padding:10px 5%}
+
+.registro-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:left}
+
+.registro-logo h1{width:150%;max-width:510px;color:#09264d;font-family:'DM Serif Display',Georgia,serif;font-size:clamp(27px,3vw,38px);line-height:1.2;margin:0 0 20px}
+
+.registro-illustration{width:100%;max-width:440px;height:390px;object-fit:contain}
+
+.registro-card{width:100%;max-width:520px;min-height:535px;padding:30px 38px;border-radius:32px;background:#fff;display:flex;flex-direction:column;align-items:center;margin:auto}
+
+.registro-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+
+.registro-tab{display:block;text-align:center;background:transparent;border:0;border-bottom:3px solid transparent;color:#b7b7b7;font-size:23px;font-weight:700;padding:0 4px 8px;text-decoration:none}
+
+.registro-tab.active{color:#09264d;border-bottom-color:#003b57}
+
+.registro-heading{text-align:center;margin-bottom:16px}.registro-heading h2{color:#09264d;font-size:27px;margin:0 0 2px}.registro-heading p{color:#09264d;font-size:19px;font-weight:600}
+
+.registro-form{width:100%;display:flex;flex-direction:column;gap:22px}
+
+.registro-form input{width:100%;height:46px;border:2px solid transparent;border-radius:9px;padding:0 12px;outline:none;background:#f3f1f2;color:#222;font-size:16px}
+
+.registro-form input:focus{border-color:#003b57}.registro-form input::placeholder{color:#333;opacity:1}
+
+.registro-submit{width:100%;min-height:51px;margin-top:12px;background:#003b57;color:#fff;border:0;border-radius:30px;font-size:17px;text-decoration:underline;transition:background .2s,transform .2s}
+
+.registro-submit:hover{background:#09264d;transform:translateY(-2px)}
+
+.registro-login{margin-top:10px;text-align:center;font-size:18px;font-weight:600;color:#09264d}.registro-login a{text-decoration:underline}
+
+@media(max-width:850px){.registro-page{padding:12px}.registro-panel{padding:20px}.registro-content{grid-template-columns:1fr;gap:15px;padding:25px 0}.registro-logo h1{text-align:center}.registro-illustration{height:170px}.registro-card{max-width:520px;min-height:auto}}
+
+@media(max-width:480px){.registro-brand{font-size:38px}.registro-card{padding:25px 18px;border-radius:23px}.registro-tab{font-size:17px}.registro-heading h2{font-size:23px}.registro-heading p{font-size:16px}}

@@ -111,7 +111,7 @@ function Admin() {
   function borrarUsuario(id) {
     if (
       window.confirm(
-        "¿Seguro que quieres eliminar esta cuenta? Sus publicaciones no se eliminarán."
+        "¿Seguro que quieres eliminar esta cuenta? Sus publicaciones no se eliminarán"
       )
     ) {
       eliminarUsuario(id);

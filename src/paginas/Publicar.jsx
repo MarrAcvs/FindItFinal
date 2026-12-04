@@ -40,16 +40,15 @@ function Publicar() {
 
  
 
-  async function enviar(e){
+  function enviar(e){
 
     e.preventDefault();
 
     if(!sesion){navigate("/login");return;}
 
-    try {
-      await guardarObjeto({nombre,descripcion,categoria,zona,fecha,foto});
-      navigate("/perfil");
-    } catch(err) { setError(err.message); }
+    guardarObjeto({id:crypto.randomUUID(),nombre,descripcion,categoria,zona,fecha,foto,estado:"activo",usuarioId:sesion.id,correoUsuario:sesion.correo});
+
+    navigate("/perfil");
 
   }
 

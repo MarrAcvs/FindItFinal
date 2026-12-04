@@ -1,11 +1,1 @@
-# Rutas de la SPA (React Router). Se listan una por una para que /api/*
-# llegue al servidor de Netlify en lugar de ser reescrito a index.html.
-/inicio          /index.html   200
-/login           /index.html   200
-/registro        /index.html   200
-/publicar        /index.html   200
-/buscar          /index.html   200
-/perfil          /index.html   200
-/configuracion   /index.html   200
-/admin           /index.html   200
-/admin-login     /index.html   200
+/*    /index.html   200

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { obtenerObjetos } from "../servicios/almacenamiento";
 import SearchBar from "../componentes/SearchBar";
 import ItemCard from "../componentes/ItemCard";
@@ -12,8 +12,7 @@ function Buscar() {
 
   const [filtro,setFiltro]=useState({texto:"",categoria:"",zona:""});
 
-  const [objetos,setObjetos]=useState([]);
-  useEffect(()=>{obtenerObjetos().then(setObjetos).catch(()=>{});},[]);
+  const objetos=useMemo(()=>obtenerObjetos().filter(o=>o.estado==="activo"),[]);
 
   const resultados=objetos.filter(o=>
 

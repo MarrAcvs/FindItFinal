@@ -12,20 +12,12 @@ function Login() {
   const navigate = useNavigate();
 
 
-  const [enviando, setEnviando] = useState(false);
-
-  async function enviar(e) {
+  function enviar(e) {
     e.preventDefault();
-    setError("");
-    setEnviando(true);
     try {
-      await iniciarSesion({ correo, password });
+      iniciarSesion({ correo, password });
       navigate("/inicio");
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setEnviando(false);
-    }
+    } catch (err) { setError(err.message); }
   }
 
   return (
@@ -49,7 +41,7 @@ function Login() {
               <input type="email" placeholder="Correo electrónico" value={correo} onChange={(e)=>setCorreo(e.target.value)} required/>
               <input type="password" placeholder="Contraseña" value={password} onChange={(e)=>setPassword(e.target.value)} required/>
               {error && <p className="form-error">{error}</p>}
-              <button type="submit" className="login-submit" disabled={enviando}>{enviando ? "Entrando..." : "Iniciar sesión"}</button>
+              <button type="submit" className="login-submit">Iniciar sesión</button>
             </form>
             <p className="login-register">¿No tienes cuenta? <Link to="/registro">Regístrate</Link></p>
           </section>

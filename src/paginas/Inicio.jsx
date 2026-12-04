@@ -12,7 +12,7 @@ function Inicio() {
 
   const [objetos, setObjetos] = useState([]);
 
-  useEffect(() => { obtenerObjetos().then((l) => setObjetos(l.slice(0, 8))).catch(() => {}); }, []);
+  useEffect(() => { setObjetos(obtenerObjetos().filter((o) => o.estado === "activo").slice(0, 8)); }, []);
 
  
 

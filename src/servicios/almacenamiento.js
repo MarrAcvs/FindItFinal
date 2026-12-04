@@ -1,184 +1,141 @@
-// Cliente de la API de FindIt. Los usuarios y las publicaciones se guardan en
-// la base de datos del servidor, así que todos los visitantes ven los mismos
-// datos. En el navegador solo se guarda la sesión (el token de acceso).
 
-const CLAVE_SESION = "findit_sesion";
-const CLAVE_ADMIN = "finditAdminToken";
+const CLAVES = {
+  usuarios: "findit_usuarios",
+  sesion: "findit_sesion",
+  objetos: "findit_objetos",
+};
 
-async function pedir(ruta, { metodo = "GET", cuerpo, token } = {}) {
-  const headers = {};
-  if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  let respuesta;
+function leer(clave, inicial = []) {
   try {
-    respuesta = await fetch(ruta, {
-      method: metodo,
-      headers,
-      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
-    });
+    return JSON.parse(localStorage.getItem(clave)) ?? inicial;
   } catch {
-    throw new Error("No se pudo conectar con el servidor.");
-  }
-
-  const datos = await respuesta.json().catch(() => ({}));
-
-  if (!respuesta.ok) {
-    const error = new Error(datos.error || "Ocurrió un error. Intenta de nuevo.");
-    error.status = respuesta.status;
-    throw error;
-  }
-
-  return datos;
-}
-
-// ---------- sesión de usuario ----------
-
-export function obtenerSesion() {
-  try {
-    const sesion = JSON.parse(localStorage.getItem(CLAVE_SESION));
-    return sesion?.token ? sesion : null;
-  } catch {
-    return null;
+    return inicial;
   }
 }
 
-function guardarSesion(sesion) {
-  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+function guardar(clave, valor) {
+  localStorage.setItem(clave, JSON.stringify(valor));
+}
+
+export function obtenerUsuarios() {
+  return leer(CLAVES.usuarios);
+}
+
+export function registrarUsuario({ nombre, correo, password }) {
+  const usuarios = obtenerUsuarios();
+  const email = correo.trim().toLowerCase();
+
+  if (usuarios.some((u) => u.correo === email)) {
+    throw new Error("Ya existe una cuenta con ese correo.");
+  }
+
+  const usuario = {
+    id: crypto.randomUUID(),
+    nombre: nombre.trim(),
+    correo: email,
+    password,
+  };
+
+  guardar(CLAVES.usuarios, [...usuarios, usuario]);
+
+  guardar(CLAVES.sesion, {
+    id: usuario.id,
+    nombre: usuario.nombre,
+    correo: usuario.correo,
+  });
+
+  return usuario;
+}
+
+export function iniciarSesion({ correo, password }) {
+  const email = correo.trim().toLowerCase();
+
+  const usuario = obtenerUsuarios().find(
+    (u) => u.correo === email && u.password === password
+  );
+
+  if (!usuario) {
+    throw new Error("Correo o contraseña incorrectos.");
+  }
+
+  const sesion = {
+    id: usuario.id,
+    nombre: usuario.nombre,
+    correo: usuario.correo,
+  };
+
+  guardar(CLAVES.sesion, sesion);
+
   return sesion;
 }
 
-function tokenUsuario() {
-  const sesion = obtenerSesion();
-  if (!sesion) throw new Error("Inicia sesión primero.");
-  return sesion.token;
-}
-
-// Si el servidor rechaza el token (sesión vencida o cuenta eliminada), se
-// cierra la sesión local para que la persona vuelva a iniciarla.
-async function pedirComoUsuario(ruta, opciones = {}) {
-  try {
-    return await pedir(ruta, { ...opciones, token: tokenUsuario() });
-  } catch (err) {
-    if (err.status === 401) localStorage.removeItem(CLAVE_SESION);
-    throw err;
-  }
-}
-
-export async function registrarUsuario({ nombre, correo, password }) {
-  const sesion = await pedir("/api/registro", {
-    metodo: "POST",
-    cuerpo: { nombre, correo, password },
-  });
-  return guardarSesion(sesion);
-}
-
-export async function iniciarSesion({ correo, password }) {
-  const sesion = await pedir("/api/login", {
-    metodo: "POST",
-    cuerpo: { correo, password },
-  });
-  return guardarSesion(sesion);
+export function obtenerSesion() {
+  return leer(CLAVES.sesion, null);
 }
 
 export function cerrarSesion() {
+  localStorage.removeItem(CLAVES.sesion);
+}
+
+export function actualizarPerfil(datos) {
   const sesion = obtenerSesion();
-  localStorage.removeItem(CLAVE_SESION);
-  if (sesion) {
-    pedir("/api/logout", { metodo: "POST", token: sesion.token }).catch(() => {});
+
+  if (!sesion) {
+    throw new Error("Inicia sesión primero.");
   }
-}
 
-export async function actualizarPerfil({ nombre }) {
-  const sesion = await pedirComoUsuario("/api/perfil", {
-    metodo: "PATCH",
-    cuerpo: { nombre },
-  });
-  return guardarSesion(sesion);
-}
+  const usuarios = obtenerUsuarios().map((u) =>
+    u.id === sesion.id
+      ? { ...u, nombre: datos.nombre.trim() }
+      : u
+  );
 
-// ---------- publicaciones ----------
+  guardar(CLAVES.usuarios, usuarios);
+
+  const nuevaSesion = {
+    ...sesion,
+    nombre: datos.nombre.trim(),
+  };
+
+  guardar(CLAVES.sesion, nuevaSesion);
+
+  return nuevaSesion;
+}
 
 export function obtenerObjetos() {
-  return pedir("/api/objetos");
-}
-
-export function obtenerMisObjetos() {
-  return pedirComoUsuario("/api/mis-objetos");
+  return leer(CLAVES.objetos);
 }
 
 export function guardarObjeto(objeto) {
-  return pedirComoUsuario("/api/objetos", { metodo: "POST", cuerpo: objeto });
+  const objetos = obtenerObjetos();
+
+  guardar(CLAVES.objetos, [objeto, ...objetos]);
 }
 
 export function actualizarObjeto(id, cambios) {
-  return pedirComoUsuario(`/api/objetos/${encodeURIComponent(id)}`, {
-    metodo: "PATCH",
-    cuerpo: cambios,
-  });
+  const objetos = obtenerObjetos().map((o) =>
+    o.id === id ? { ...o, ...cambios } : o
+  );
+
+  guardar(CLAVES.objetos, objetos);
 }
 
 export function eliminarObjeto(id) {
-  return pedirComoUsuario(`/api/objetos/${encodeURIComponent(id)}`, {
-    metodo: "DELETE",
-  });
-}
+  const objetos = obtenerObjetos().filter((o) => o.id !== id);
 
-// ---------- administración ----------
-
-export function obtenerTokenAdmin() {
-  return sessionStorage.getItem(CLAVE_ADMIN);
-}
-
-export async function iniciarSesionAdmin({ correo, password }) {
-  const { token } = await pedir("/api/admin/login", {
-    metodo: "POST",
-    cuerpo: { correo, password },
-  });
-  sessionStorage.setItem(CLAVE_ADMIN, token);
-}
-
-export function cerrarSesionAdmin() {
-  const token = obtenerTokenAdmin();
-  sessionStorage.removeItem(CLAVE_ADMIN);
-  if (token) pedir("/api/logout", { metodo: "POST", token }).catch(() => {});
-}
-
-async function pedirComoAdmin(ruta, opciones = {}) {
-  try {
-    return await pedir(ruta, { ...opciones, token: obtenerTokenAdmin() });
-  } catch (err) {
-    if (err.status === 401) sessionStorage.removeItem(CLAVE_ADMIN);
-    throw err;
-  }
-}
-
-export function obtenerDatosAdmin() {
-  return pedirComoAdmin("/api/admin/datos");
-}
-
-export function actualizarObjetoAdmin(id, cambios) {
-  return pedirComoAdmin(`/api/objetos/${encodeURIComponent(id)}`, {
-    metodo: "PATCH",
-    cuerpo: cambios,
-  });
-}
-
-export function eliminarObjetoAdmin(id) {
-  return pedirComoAdmin(`/api/objetos/${encodeURIComponent(id)}`, {
-    metodo: "DELETE",
-  });
+  guardar(CLAVES.objetos, objetos);
 }
 
 export function actualizarUsuario(id, cambios) {
-  return pedirComoAdmin(`/api/admin/usuarios/${encodeURIComponent(id)}`, {
-    metodo: "PATCH",
-    cuerpo: cambios,
-  });
+  const usuarios = obtenerUsuarios().map((u) =>
+    u.id === id ? { ...u, ...cambios } : u
+  );
+
+  guardar(CLAVES.usuarios, usuarios);
 }
 
 export function eliminarUsuario(id) {
-  return pedirComoAdmin(`/api/admin/usuarios/${encodeURIComponent(id)}`, {
-    metodo: "DELETE",
-  });
+  const usuarios = obtenerUsuarios().filter((u) => u.id !== id);
+
+  guardar(CLAVES.usuarios, usuarios);
 }

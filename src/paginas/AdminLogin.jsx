@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { iniciarSesionAdmin } from "../servicios/almacenamiento";
 import "./AdminLogin.css";
 
 function AdminLogin() {
@@ -8,7 +9,7 @@ function AdminLogin() {
   const [correo, setCorreo] = useState("");
   const [contraseña, setContraseña] = useState("");
 
-  function iniciarSesion(e) {
+  async function iniciarSesion(e) {
     e.preventDefault();
 
     if (!correo.trim() || !contraseña.trim()) {
@@ -16,9 +17,12 @@ function AdminLogin() {
       return;
     }
 
-    // Acceso temporal de demostración, no es autenticación segura.
-    sessionStorage.setItem("finditAdmin", "true");
-    navigate("/admin");
+    try {
+      await iniciarSesionAdmin({ correo, password: contraseña });
+      navigate("/admin");
+    } catch (err) {
+      alert(err.message);
+    }
   }
 
   return (

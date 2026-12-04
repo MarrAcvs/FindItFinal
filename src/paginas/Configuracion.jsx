@@ -9,7 +9,7 @@ function Configuracion() {
 
   if(!sesion) return <main className="pagina"><p>Inicia sesión para modificar tu perfil.</p><Link to="/login">Iniciar sesión</Link></main>;
 
-  function guardar(e){e.preventDefault();actualizarPerfil({nombre});setMensaje("Tus datos se actualizaron.");}
+  function guardar(e){e.preventDefault();actualizarPerfil({nombre}).then(()=>setMensaje("Tus datos se actualizaron."),(err)=>setMensaje(err.message));}
 
   return <main className="pagina configuracion"><h1>Configuración del perfil</h1><p>Aquí puedes ver y modificar tus datos personales.</p>
    

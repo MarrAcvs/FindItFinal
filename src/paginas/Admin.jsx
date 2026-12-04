@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import {
-  obtenerObjetos,
-  obtenerUsuarios,
-  actualizarObjeto,
-  eliminarObjeto,
+  obtenerDatosAdmin,
+  obtenerTokenAdmin,
+  cerrarSesionAdmin,
+  actualizarObjetoAdmin as actualizarObjeto,
+  eliminarObjetoAdmin as eliminarObjeto,
   actualizarUsuario,
   eliminarUsuario,
 } from "../servicios/almacenamiento";
@@ -20,31 +21,25 @@ function Admin() {
   const [publicaciones, setPublicaciones] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
 
-  function cargarDatos() {
-    setPublicaciones(obtenerObjetos());
-    setUsuarios(obtenerUsuarios());
+  async function cargarDatos() {
+    try {
+      const datos = await obtenerDatosAdmin();
+      setPublicaciones(datos.objetos);
+      setUsuarios(datos.usuarios);
+    } catch (err) {
+      if (err.status === 401) navigate("/admin-login");
+    }
   }
 
   useEffect(() => {
     cargarDatos();
 
-    function actualizarDatos(evento) {
-      if (
-        evento.key === "findit_objetos" ||
-        evento.key === "findit_usuarios"
-      ) {
-        cargarDatos();
-      }
-    }
-
-    window.addEventListener("storage", actualizarDatos);
-
-    return () => {
-      window.removeEventListener("storage", actualizarDatos);
-    };
+    const intervalo = setInterval(cargarDatos, 15000);
+    return () => clearInterval(intervalo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (sessionStorage.getItem("finditAdmin") !== "true") {
+  if (!obtenerTokenAdmin()) {
     return <Navigate to="/admin-login" replace />;
   }
 
@@ -62,17 +57,14 @@ function Admin() {
 
     actualizarObjeto(id, {
       nombre: nombre.trim(),
-    });
-
-    cargarDatos();
+    }).then(cargarDatos, (e) => alert(e.message));
   }
 
   function borrarPublicacion(id) {
     if (
       window.confirm("¿Seguro que quieres eliminar esta publicación?")
     ) {
-      eliminarObjeto(id);
-      cargarDatos();
+      eliminarObjeto(id).then(cargarDatos, (e) => alert(e.message));
     }
   }
 
@@ -103,9 +95,7 @@ function Admin() {
     actualizarUsuario(id, {
       nombre: nombre.trim(),
       correo: email,
-    });
-
-    cargarDatos();
+    }).then(cargarDatos, (e) => alert(e.message));
   }
 
   function borrarUsuario(id) {
@@ -114,13 +104,12 @@ function Admin() {
         "¿Seguro que quieres eliminar esta cuenta? Sus publicaciones no se eliminarán"
       )
     ) {
-      eliminarUsuario(id);
-      cargarDatos();
+      eliminarUsuario(id).then(cargarDatos, (e) => alert(e.message));
     }
   }
 
   function cerrarSesion() {
-    sessionStorage.removeItem("finditAdmin");
+    cerrarSesionAdmin();
     navigate("/admin-login");
   }
 

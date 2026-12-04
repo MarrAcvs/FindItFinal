@@ -1,12 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
 
- 
-
-:root{font-family:'DM Sans',Arial,sans-serif;color:#09264d;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-
+:root{
+    font-family:'DM Sans',Arial,sans-serif;
+    color:#09264d;background:#fff;
+    font-synthesis:none;text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 
-html,body,#root{margin:0;min-width:320px;min-height:100%;width:100%}
+html,body,#root{margin:0;
+    min-width:320px;
+    min-height:100%;
+    width:100%}
 
 body{min-height:100vh}
 
@@ -18,4 +22,6 @@ a{color:inherit}
 
 h1,h2,h3,p{margin-top:0}
 
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #83aee8;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+    outline:3px solid #83aee8;
+    outline-offset:2px}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { obtenerSesion, obtenerMisObjetos, actualizarObjeto, eliminarObjeto } from "../servicios/almacenamiento";
+import { obtenerSesion, obtenerObjetos, actualizarObjeto, eliminarObjeto, actualizarPerfil } from "../servicios/almacenamiento";
 import ItemCard from "../componentes/ItemCard";
 import Modal from "../componentes/Modal";
 
@@ -11,10 +11,10 @@ function Perfil() {
   const [pestana,setPestana]=useState("activo");
   const [editar,setEditar]=useState(null);
   const [confirmar,setConfirmar]=useState(null);
+  const [nombre,setNombre]=useState(sesion?.nombre || "");
 
-  function cargar(){if(sesion) obtenerMisObjetos().then(setObjetos).catch(()=>{});}
+  function cargar(){setObjetos(obtenerObjetos().filter(o=>o.usuarioId===sesion?.id));}
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(()=>{cargar();},[]);
 
   const lista=objetos.filter(o=>pestana==="activo"?o.estado==="activo":o.estado==="encontrado");
@@ -23,16 +23,17 @@ function Perfil() {
 
   function guardarEdicion(e){
     e.preventDefault();
-    actualizarObjeto(editar.id,{nombre:editar.nombre,descripcion:editar.descripcion,categoria:editar.categoria,zona:editar.zona}).then(()=>{setEditar(null);cargar();},(err)=>alert(err.message));
+    actualizarObjeto(editar.id,{nombre:editar.nombre,descripcion:editar.descripcion,categoria:editar.categoria,zona:editar.zona});
+    setEditar(null);cargar();
   }
 
-  function marcarEncontrado(id){actualizarObjeto(id,{estado:"encontrado"}).then(cargar,(err)=>alert(err.message));}
-  function borrar(){eliminarObjeto(confirmar).then(()=>{setConfirmar(null);cargar();},(err)=>alert(err.message));}
+  function marcarEncontrado(id){actualizarObjeto(id,{estado:"encontrado"});cargar();}
+  function borrar(){eliminarObjeto(confirmar);setConfirmar(null);cargar();}
 
-  if(!sesion) return (
+  if(!sesion) return 
   <main className="pagina">
     <h1>Inicia sesión para ver tu perfil</h1>
-    <Link to="/login">Ir a iniciar sesión</Link></main>);
+    <Link to="/login">Ir a iniciar sesión</Link></main>;
 
   return <main className="perfil-layout">
     <aside className="perfil-sidebar"><div className="perfil-identidad"><div className="avatar">●</div><h2>{sesion.nombre}</h2><p>{sesion.correo}</p></div>

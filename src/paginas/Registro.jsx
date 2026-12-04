@@ -26,18 +26,20 @@ function Registro() {
 
  
 
-  function enviar(e) {
+  const [enviando, setEnviando] = useState(false);
 
+  async function enviar(e) {
     e.preventDefault();
-
+    setError("");
+    setEnviando(true);
     try {
-
-      registrarUsuario({ nombre, correo, password });
-
+      await registrarUsuario({ nombre, correo, password });
       navigate("/inicio");
-
-    } catch (err) { setError(err.message); }
-
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEnviando(false);
+    }
   }
 
  
@@ -82,7 +84,7 @@ function Registro() {
 
               {error && <p className="form-error">{error}</p>}
 
-              <button type="submit" className="registro-submit">Registrarme</button>
+              <button type="submit" className="registro-submit" disabled={enviando}>{enviando ? "Creando cuenta..." : "Registrarme"}</button>
 
             </form>
 
